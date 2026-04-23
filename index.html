@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Carga — Associação de Pilares</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #f0f5fb;
+    --surface:   #ffffff;
+    --surface2:  #e8f0fa;
+    --border:    #c9d9ee;
+    --border2:   #dce8f5;
+    --accent:    #1a5fb4;
+    --accent2:   #1c71d8;
+    --accent3:   #4a90d9;
+    --accent-lt: #ddeeff;
+    --text:      #1a2740;
+    --muted:     #5a7498;
+    --muted2:    #8aabbf;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow', sans-serif;
+    --cond: 'Barlow Condensed', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,95,180,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,95,180,0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+  }
+  .header-icon {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: #fff;
+    font-size: 24px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(26,95,180,0.25);
+  }
+  header h1 {
+    font-family: var(--cond);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1;
+  }
+  header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-lt);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(26,95,180,0.06);
+    animation: fadeUp .35s ease both;
+  }
+  .step-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--cond);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-lt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 14px;
+  }
+  .step-title {
+    font-family: var(--cond);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 22px;
+  }
+
+  .count-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .count-row > label { font-size: 13px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .count-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .count-btn {
+    width: 44px; height: 44px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: var(--cond);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all .15s;
+    display: grid; place-items: center;
+  }
+  .count-btn:hover { border-color: var(--accent2); color: var(--accent2); background: var(--accent-lt); }
+  .count-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(26,95,180,0.3); }
+
+  #pillars-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .pillar-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    padding: 18px;
+    animation: fadeUp .3s ease both;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .pillar-card:hover { border-color: var(--accent3); box-shadow: 0 2px 12px rgba(26,95,180,0.1); }
+  .pillar-card.has-data { border-color: var(--accent2); box-shadow: 0 2px 10px rgba(26,95,180,0.12); }
+  .pillar-num {
+    font-family: var(--cond);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pillar-num-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pillar-num::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+
+  .field-group { display: flex; flex-direction: column; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .field input {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  .field input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(28,113,216,0.12); background: #fff; }
+  .field input::placeholder { color: var(--muted2); }
+  .field input.load-input:not(:placeholder-shown) { color: var(--accent); font-weight: 600; }
+
+  .calc-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn-calc {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-family: var(--cond);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 13px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, transform .1s, box-shadow .15s;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 3px 12px rgba(26,95,180,0.3);
+  }
+  .btn-calc:hover { background: var(--accent2); box-shadow: 0 4px 18px rgba(26,95,180,0.4); }
+  .btn-calc:active { transform: scale(.98); }
+  .btn-reset {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 13px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-reset:hover { border-color: var(--accent3); color: var(--accent); background: var(--accent-lt); }
+
+  .error-msg {
+    font-size: 13px; color: #b52b27;
+    padding: 10px 14px;
+    border: 1px solid #f5c2c0; background: #fdf0f0;
+    border-radius: 6px; margin-bottom: 16px; display: none;
+  }
+  .error-msg.visible { display: flex; align-items: center; gap: 8px; }
+
+  #results { display: none; animation: fadeUp .4s ease both; }
+  #results.visible { display: block; }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 480px) { .results-grid { grid-template-columns: 1fr; } }
+
+  .result-cell {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border-radius: 12px;
+    padding: 24px 28px;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(26,95,180,0.3);
+    position: relative; overflow: hidden;
+  }
+  .result-cell::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .result-label { font-size: 12px; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-family: var(--mono); }
+  .result-value { font-family: var(--mono); font-size: 38px; color: #fff; line-height: 1; }
+  .result-unit { font-size: 16px; color: rgba(255,255,255,0.7); margin-left: 4px; }
+  .result-sub { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 8px; font-family: var(--mono); line-height: 1.5; }
+
+  .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(26,95,180,0.05); }
+  .summary-header { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 12px 20px; font-family: var(--cond); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; }
+  thead th { padding: 10px 16px; text-align: left; color: var(--muted); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid var(--border2); font-weight: 400; background: var(--surface2); }
+  tbody tr { border-bottom: 1px solid var(--border2); transition: background .12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-lt); }
+  tbody td { padding: 10px 16px; color: var(--text); }
+  tbody td:first-child { color: var(--accent); font-weight: 600; }
+  tfoot td { padding: 12px 16px; font-weight: 700; color: var(--accent); background: var(--surface2); border-top: 2px solid var(--border); }
+
+  .canvas-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 8px rgba(26,95,180,0.05); }
+  .canvas-title { font-family: var(--cond); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  canvas { display: block; width: 100%; max-width: 100%; border-radius: 8px; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="header-icon">⊕</div>
+    <div>
+      <h1>Associação de Pilares</h1>
+      <p>Cálculo do centro de carga — fundações em estacas</p>
+    </div>
+    <div class="badge">STRUCT v1.0</div>
+  </header>
+
+  <div class="step-card">
+    <div class="step-label">● Passo 01</div>
+    <div class="step-title">Quantos pilares serão associados?</div>
+    <div class="count-row">
+      <label>Nº de pilares:</label>
+      <div class="count-btns" id="count-btns"></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="step2" style="display:none">
+    <div class="step-label">● Passo 02</div>
+    <div class="step-title">Coordenadas e cargas dos pilares</div>
+    <div id="pillars-container"></div>
+    <div class="error-msg" id="error-msg">⚠ Preencha todos os campos antes de calcular.</div>
+    <div class="calc-row">
+      <button class="btn-calc" onclick="calcular()">⬡ Calcular Centro de Carga</button>
+      <button class="btn-reset" onclick="resetar()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="step-card">
+      <div class="step-label">✓ Resultado</div>
+      <div class="step-title">Centro de Carga — Xcg / Ycg</div>
+      <div class="results-grid">
+        <div class="result-cell">
+          <div class="result-label">Xcg — Coordenada X</div>
+          <div class="result-value" id="res-x">—<span class="result-unit">cm</span></div>
+          <div class="result-sub" id="res-x-sub"></div>
+        </div>
+        <div class="result-cell">
+          <div class="result-label">Ycg — Coordenada Y</div>
+          <div class="result-value" id="res-y">—<span class="result-unit">cm</span></div>
+          <div class="result-sub" id="res-y-sub"></div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-header">▸ Resumo dos pilares</div>
+        <table>
+          <thead><tr><th>Pilar</th><th>X (cm)</th><th>Y (cm)</th><th>Carga (tf)</th><th>Xi × Pi</th><th>Yi × Pi</th></tr></thead>
+          <tbody id="summary-body"></tbody>
+          <tfoot id="summary-foot"></tfoot>
+        </table>
+      </div>
+      <div class="canvas-card">
+        <div class="canvas-title">▸ Mapa de posições</div>
+        <canvas id="viz" height="320"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+  let numPilares = 0;
+  const COLORS = ['#1a5fb4','#1c7c59','#c64600','#613583','#1c71d8','#26a269','#e66100','#9141ac','#4a90d9','#57e389'];
+
+  const countBtns = document.getElementById('count-btns');
+  for (let i = 2; i <= 10; i++) {
+    const b = document.createElement('button');
+    b.className = 'count-btn';
+    b.textContent = i;
+    b.onclick = () => selecionarContagem(i, b);
+    countBtns.appendChild(b);
+  }
+
+  function selecionarContagem(n, btn) {
+    numPilares = n;
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildPillarCards(n);
+    document.getElementById('step2').style.display = 'block';
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('error-msg').classList.remove('visible');
+    document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function buildPillarCards(n) {
+    const container = document.getElementById('pillars-container');
+    container.innerHTML = '';
+    for (let i = 1; i <= n; i++) {
+      const col = COLORS[(i-1) % COLORS.length];
+      const card = document.createElement('div');
+      card.className = 'pillar-card';
+      card.style.animationDelay = `${(i-1)*0.04}s`;
+      card.innerHTML = `
+        <div class="pillar-num" style="color:${col}">
+          <span class="pillar-num-dot" style="background:${col}"></span>PILAR P${i}
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>X${i} — Coord. X (cm)</label>
+            <input type="number" id="x${i}" placeholder="0" step="any" oninput="checkCard(${i})">
+          </div>
+          <div class="field">
+            <label>Y${i} — Coord. Y (cm)</label>
+            <input type="number" id="y${i}" placeholder="0" step="any" oninput="checkCard(${i})">
+          </div>
+          <div class="field">
+            <label>Carga ${i} (tf)</label>
+            <input type="number" class="load-input" id="p${i}" placeholder="0" step="any" oninput="checkCard(${i})">
+          </div>
+        </div>`;
+      container.appendChild(card);
+    }
+  }
+
+  function checkCard(i) {
+    const xv = document.getElementById('x'+i).value;
+    const yv = document.getElementById('y'+i).value;
+    const pv = document.getElementById('p'+i).value;
+    document.getElementById('x'+i).closest('.pillar-card')
+      .classList.toggle('has-data', xv!=='' && yv!=='' && pv!=='');
+  }
+
+  function calcular() {
+    const err = document.getElementById('error-msg');
+    err.classList.remove('visible');
+    const dados = [];
+    for (let i = 1; i <= numPilares; i++) {
+      const xv = document.getElementById('x'+i).value;
+      const yv = document.getElementById('y'+i).value;
+      const pv = document.getElementById('p'+i).value;
+      if (xv==='' || yv==='' || pv==='') { err.classList.add('visible'); return; }
+      dados.push({ id:i, x:parseFloat(xv), y:parseFloat(yv), p:parseFloat(pv) });
+    }
+    const sumP  = dados.reduce((a,d)=>a+d.p,0);
+    const sumXP = dados.reduce((a,d)=>a+d.x*d.p,0);
+    const sumYP = dados.reduce((a,d)=>a+d.y*d.p,0);
+    const xcg = sumXP/sumP, ycg = sumYP/sumP;
+
+    document.getElementById('res-x').innerHTML = `${xcg.toFixed(2)}<span class="result-unit">cm</span>`;
+    document.getElementById('res-y').innerHTML = `${ycg.toFixed(2)}<span class="result-unit">cm</span>`;
+    document.getElementById('res-x-sub').textContent = `Σ(Xi·Pi) = ${sumXP.toFixed(2)} tf·cm  /  Σ(Pi) = ${sumP.toFixed(2)} tf`;
+    document.getElementById('res-y-sub').textContent = `Σ(Yi·Pi) = ${sumYP.toFixed(2)} tf·cm  /  Σ(Pi) = ${sumP.toFixed(2)} tf`;
+
+    const tbody = document.getElementById('summary-body');
+    tbody.innerHTML = '';
+    dados.forEach(d => {
+      tbody.innerHTML += `<tr><td>P${d.id}</td><td>${d.x}</td><td>${d.y}</td><td>${d.p.toFixed(2)}</td><td>${(d.x*d.p).toFixed(2)}</td><td>${(d.y*d.p).toFixed(2)}</td></tr>`;
+    });
+    document.getElementById('summary-foot').innerHTML = `<tr><td colspan="3">TOTAL / CG</td><td>${sumP.toFixed(2)} tf</td><td>Xcg = ${xcg.toFixed(2)}</td><td>Ycg = ${ycg.toFixed(2)}</td></tr>`;
+
+    document.getElementById('results').classList.add('visible');
+    document.getElementById('results').scrollIntoView({ behavior:'smooth', block:'start' });
+    setTimeout(() => desenharMapa(dados, xcg, ycg), 250);
+  }
+
+  function desenharMapa(dados, xcg, ycg) {
+    const canvas = document.getElementById('viz');
+    const W = canvas.parentElement.clientWidth - 40;
+    canvas.width = W; canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#f0f5fb';
+    ctx.fillRect(0,0,W,320);
+
+    ctx.strokeStyle = 'rgba(26,95,180,0.08)';
+    ctx.lineWidth = 1;
+    for (let gx=0;gx<W;gx+=30) { ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,320); ctx.stroke(); }
+    for (let gy=0;gy<320;gy+=30) { ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+
+    const pad=64;
+    const xs=dados.map(d=>d.x), ys=dados.map(d=>d.y);
+    const minX=Math.min(...xs,xcg), maxX=Math.max(...xs,xcg);
+    const minY=Math.min(...ys,ycg), maxY=Math.max(...ys,ycg);
+    const rX=maxX-minX||1, rY=maxY-minY||1;
+    const toX=v=>pad+((v-minX)/rX)*(W-2*pad);
+    const toY=v=>320-pad-((v-minY)/rY)*(320-2*pad);
+
+    ctx.strokeStyle='rgba(26,95,180,0.18)'; ctx.lineWidth=1.5;
+    const ox=toX(0),oy=toY(0);
+    ctx.beginPath(); ctx.moveTo(ox,0); ctx.lineTo(ox,320); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.stroke();
+
+    const sumP=dados.reduce((a,d)=>a+d.p,0);
+    dados.forEach((d,i)=>{
+      const cx=toX(d.x), cy=toY(d.y);
+      const r=9+(d.p/sumP)*22;
+      const col=COLORS[i%COLORS.length];
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.fillStyle=col+'28'; ctx.fill();
+      ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
+      ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(cx-r,cy); ctx.lineTo(cx+r,cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.lineTo(cx,cy+r); ctx.stroke();
+      ctx.fillStyle=col; ctx.font=`bold 12px 'Barlow Condensed',sans-serif`;
+      ctx.fillText(`P${d.id}  ${d.p}tf`,cx+r+6,cy-2);
+      ctx.font=`10px 'Share Tech Mono',monospace`; ctx.fillStyle='#5a7498';
+      ctx.fillText(`(${d.x}, ${d.y})`,cx+r+6,cy+12);
+    });
+
+    const cgx=toX(xcg), cgy=toY(ycg);
+    ctx.strokeStyle='rgba(26,95,180,0.4)'; ctx.lineWidth=1;
+    ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(cgx-28,cgy); ctx.lineTo(cgx+28,cgy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cgx,cgy-28); ctx.lineTo(cgx,cgy+28); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(cgx,cgy,14,0,Math.PI*2);
+    ctx.fillStyle='rgba(26,95,180,0.12)'; ctx.fill();
+    ctx.strokeStyle='#1a5fb4'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle='#1a5fb4'; ctx.font=`bold 13px 'Barlow Condensed',sans-serif`;
+    ctx.fillText(`CG (${xcg.toFixed(1)}, ${ycg.toFixed(1)})`,cgx+18,cgy-5);
+    ctx.font=`10px 'Share Tech Mono',monospace`; ctx.fillStyle='#5a7498';
+    ctx.fillText('Centro de Carga',cgx+18,cgy+10);
+  }
+
+  function resetar() {
+    numPilares=0;
+    document.querySelectorAll('.count-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('step2').style.display='none';
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('pillars-container').innerHTML='';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
